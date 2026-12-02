@@ -10,7 +10,9 @@
     "postinstall": "nuxt prepare",
     "typecheck": "nuxt typecheck",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node --env-file-if-exists=.env --experimental-strip-types scripts/db-migrate.ts"
+    "db:migrate": "node --env-file-if-exists=.env --experimental-strip-types scripts/db-migrate.ts",
+    "db:seed": "node --env-file-if-exists=.env --experimental-strip-types scripts/db-seed.ts",
+    "test": "vitest run"
   },
   "dependencies": {
     "@nuxt/image": "^2.2.1",

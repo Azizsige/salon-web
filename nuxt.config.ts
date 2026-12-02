@@ -15,7 +15,7 @@ export default defineNuxtConfig({
   },
   appConfig: {
     salonBrand: salon.brand,
-    lockedFeatures: salon.lockedFeatures,
+    ...(salon.lockedFeatures.length ? { lockedFeatures: salon.lockedFeatures } : {}),
     ui: {
       colors: {
         primary: salon.brand.primaryColor,
@@ -24,6 +24,14 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     databaseUrl: '', // NUXT_DATABASE_URL
+    betterAuthSecret: process.env.BETTER_AUTH_SECRET ?? '',
+    betterAuthUrl: process.env.BETTER_AUTH_URL ?? '',
+    storageProvider: 'imagekit', // NUXT_STORAGE_PROVIDER: imagekit | r2
+    imagekit: {
+      publicKey: '',
+      privateKey: '',
+      urlEndpoint: '',
+    },
     r2: {
       accountId: '',
       accessKeyId: '',
