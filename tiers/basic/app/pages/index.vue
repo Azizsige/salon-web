@@ -1,42 +1,84 @@
 <script setup lang="ts">
-const { data: ping } = await useFetch('/api/ping')
-const { data: spike } = await useFetch('/api/public/spike')
-const selectedTime = ref('10:00')
+definePageMeta({
+  layout: 'public',
+})
+
+const { data, status, error, refresh } = await usePublicLanding()
+const settings = computed(() => data.value?.settings ?? null)
+
+useSalonSeo(settings)
 </script>
 
 <template>
-  <main class="min-h-screen bg-[#FAF8F5] text-stone-900 px-6 py-12">
-    <div class="mx-auto max-w-2xl space-y-6">
-      <header class="space-y-2 border-b border-stone-200 pb-4">
-        <p class="text-xs font-medium uppercase tracking-widest text-stone-500">
-          Tahap 1 · Spike &amp; Hello World
-        </p>
-        <h1 class="text-3xl font-semibold tracking-tight">
-          Web Salon
+  <div>
+    <section v-if="status === 'pending'" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-10">
+      <p class="text-sm text-[#57534E]">
+        Memuat informasi salon...
+      </p>
+    </section>
+
+    <section
+      v-else-if="error"
+      role="alert"
+      class="mx-auto max-w-2xl px-4 py-20 text-center sm:px-6"
+    >
+      <div class="space-y-4 rounded-sm border border-[#E5DDD2] bg-white p-8">
+        <h1 class="font-serif text-3xl font-medium text-[#171412]">
+          Informasi salon belum dapat dimuat
         </h1>
-      </header>
+        <p class="text-sm text-[#57534E]">
+          Terjadi kendala saat mengambil data dari server. Silakan muat ulang halaman ini.
+        </p>
+        <button
+          type="button"
+          class="min-h-11 rounded-sm bg-primary-700 px-5 text-sm font-medium text-white hover:bg-primary-800"
+          @click="refresh()"
+        >
+          Muat Ulang
+        </button>
+      </div>
+    </section>
 
-      <UCard>
-        <template #header>
-          <span class="font-medium">Status Database (GET /api/ping)</span>
-        </template>
-        <pre class="text-xs overflow-x-auto text-stone-700">{{ ping }}</pre>
-      </UCard>
+    <section
+      v-else-if="!settings"
+      class="mx-auto max-w-2xl px-4 py-20 text-center sm:px-6"
+    >
+      <div class="space-y-4 rounded-sm border border-[#E5DDD2] bg-white p-8">
+        <h1 class="font-serif text-3xl font-medium text-[#171412]">
+          Profil salon belum dikonfigurasi
+        </h1>
+        <p class="text-sm text-[#57534E]">
+          Jalankan seeder awal atau lengkapi pengaturan salon melalui Panel Admin.
+        </p>
+        <NuxtLink
+          to="/admin"
+          class="inline-flex min-h-11 items-center rounded-sm bg-primary-700 px-5 text-sm font-medium text-white hover:bg-primary-800"
+        >
+          Buka Panel Admin
+        </NuxtLink>
+      </div>
+    </section>
 
-      <UCard>
-        <template #header>
-          <span class="font-medium">Spike Nuxt Layers</span>
-        </template>
-        <div class="space-y-4">
-          <BookingTimeInput v-model="selectedTime" />
-          <div class="text-sm text-stone-600">
-            Service layer aktif: <strong>{{ spike?.tier }}</strong> ({{ spike?.mode }})
-          </div>
-          <UButton to="/admin" variant="soft">
-            Buka Halaman /admin
-          </UButton>
-        </div>
-      </UCard>
-    </div>
-  </main>
+    <template v-else>
+      <LandingHero :settings="settings" />
+      <LandingAbout :settings="settings" />
+      <LandingServices
+        :categories="data?.categories ?? []"
+        :whatsapp-number="settings.whatsappNumber"
+        :salon-name="settings.salonName"
+      />
+      <LandingGallery
+        :items="data?.gallery ?? []"
+        :whatsapp-number="settings.whatsappNumber"
+        :salon-name="settings.salonName"
+      />
+      <LandingStaff :staff="data?.staff ?? []" />
+      <LandingTestimonials
+        :testimonials="data?.testimonials ?? []"
+        :instagram-url="settings.instagramUrl"
+        :salon-name="settings.salonName"
+      />
+      <LandingLocation :settings="settings" />
+    </template>
+  </div>
 </template>

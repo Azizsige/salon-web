@@ -8,7 +8,7 @@ export default defineNuxtConfig({
     : ['./tiers/basic'],
   ssr: true,
   routeRules: {
-    '/admin/**': { ssr: false },
+    '/admin/**': { ssr: false, robots: false },
   },
   typescript: {
     strict: true,

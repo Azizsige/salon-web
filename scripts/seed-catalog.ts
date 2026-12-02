@@ -1,0 +1,72 @@
+export const SEED_CATEGORIES = [
+  { name: 'Potong & Styling', slug: 'potong-styling', sortOrder: 1 },
+  { name: 'Pewarnaan', slug: 'pewarnaan', sortOrder: 2 },
+  { name: 'Perawatan Rambut', slug: 'perawatan-rambut', sortOrder: 3 },
+] as const
+
+export const SEED_SERVICES = [
+  {
+    categorySlug: 'potong-styling',
+    name: 'Potong Rambut Wanita + Cuci Blow',
+    description: 'Konsultasi bentuk wajah, potong presisi, cuci rambut, dan blow natural.',
+    priceIdr: 185000,
+    durationMinutes: 60,
+    sortOrder: 1,
+  },
+  {
+    categorySlug: 'potong-styling',
+    name: 'Potong Rambut Pria + Styling',
+    description: 'Potongan rapi sesuai karakter rambut, cuci, dan penataan ringan.',
+    priceIdr: 120000,
+    durationMinutes: 45,
+    sortOrder: 2,
+  },
+  {
+    categorySlug: 'potong-styling',
+    name: 'Cuci & Blow Styling',
+    description: 'Penataan rambut tahan lama untuk acara formal maupun aktivitas harian.',
+    priceIdr: 110000,
+    durationMinutes: 45,
+    sortOrder: 3,
+  },
+  {
+    categorySlug: 'pewarnaan',
+    name: 'Full Hair Color',
+    description: 'Pewarnaan satu warna merata dengan formula lembut di kulit kepala.',
+    priceIdr: 480000,
+    durationMinutes: 120,
+    sortOrder: 1,
+  },
+  {
+    categorySlug: 'pewarnaan',
+    name: 'Balayage / Highlight Dimensi',
+    description: 'Gradasi warna natural untuk menambah dimensi tanpa batas akar tajam.',
+    priceIdr: 750000,
+    durationMinutes: 180,
+    sortOrder: 2,
+  },
+  {
+    categorySlug: 'pewarnaan',
+    name: 'Retouch Akar Rambut',
+    description: 'Menyamakan warna pertumbuhan rambut baru dengan warna batang rambut.',
+    priceIdr: 280000,
+    durationMinutes: 90,
+    sortOrder: 3,
+  },
+  {
+    categorySlug: 'perawatan-rambut',
+    name: 'Scalp Detox Treatment',
+    description: 'Pembersihan mendalam kulit kepala, pijat relaksasi, dan serum nutrisi.',
+    priceIdr: 240000,
+    durationMinutes: 60,
+    sortOrder: 1,
+  },
+  {
+    categorySlug: 'perawatan-rambut',
+    name: 'Hair Spa Keratin',
+    description: 'Perawatan kelembapan dan kelembutan batang rambut kering atau diwarnai.',
+    priceIdr: 265000,
+    durationMinutes: 75,
+    sortOrder: 2,
+  },
+] as const
