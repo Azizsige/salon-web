@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url'
+import { defineNuxtConfig } from 'nuxt/config'
 
 const resolveLayerPath = (relativePath: string) =>
   fileURLToPath(new URL(relativePath, import.meta.url))

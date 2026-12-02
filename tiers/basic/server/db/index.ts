@@ -1,5 +1,6 @@
 import { drizzle } from 'drizzle-orm/postgres-js'
 import postgres from 'postgres'
+import * as schema from './schema'
 
 let cachedClient: ReturnType<typeof postgres> | null = null
 let cachedUrl = ''
@@ -18,5 +19,5 @@ export function useDb() {
     cachedUrl = databaseUrl
   }
 
-  return drizzle(cachedClient)
+  return drizzle(cachedClient, { schema })
 }
