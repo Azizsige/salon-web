@@ -1,19 +1,13 @@
 import type { InferInsertModel, InferSelectModel } from 'drizzle-orm'
+import type { PublicBookingInput } from '../../../../shared/schemas/booking'
+import type { PublicBookingCreated } from '../../../../shared/types/booking'
+import { createBooking as createBasicBooking } from '../../../basic/server/utils/bookingService'
 import type { bookings } from '../db/schema/bookings'
 
 export type StandardBookingRow = InferSelectModel<typeof bookings>
 export type StandardBookingInsert = InferInsertModel<typeof bookings>
 
-export interface BookingSpikeResult {
-  tier: 'basic' | 'standard'
-  mode: string
-  extraColumns: Array<keyof StandardBookingRow>
-}
-
-export function createBooking(): BookingSpikeResult {
-  return {
-    tier: 'standard',
-    mode: 'slot-checked-transaction',
-    extraColumns: ['staffId', 'slotStart', 'slotEnd'],
-  }
+// Phase 7 replaces this delegation with slot availability & btree_gist transactional booking.
+export async function createBooking(input: PublicBookingInput): Promise<PublicBookingCreated> {
+  return createBasicBooking(input)
 }

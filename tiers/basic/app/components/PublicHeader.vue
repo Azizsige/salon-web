@@ -11,6 +11,7 @@ const navItems = [
   { label: 'Layanan', href: '#layanan' },
   { label: 'Galeri', href: '#galeri' },
   { label: 'Stylist', href: '#stylist' },
+  { label: 'Booking', href: '#booking' },
   { label: 'Lokasi', href: '#lokasi' },
 ]
 
@@ -56,10 +57,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
       <div class="flex items-center gap-2">
         <a
-          v-if="waUrl"
-          :href="waUrl"
-          target="_blank"
-          rel="noopener noreferrer"
+          href="#booking"
           class="hidden min-h-11 items-center rounded-sm bg-[#171412] px-5 text-sm font-medium text-[#FAF7F2] transition-colors hover:bg-primary-700 active:bg-primary-800 sm:inline-flex"
         >
           Reservasi

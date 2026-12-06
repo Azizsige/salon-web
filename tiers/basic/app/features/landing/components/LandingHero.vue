@@ -29,19 +29,19 @@ const waUrl = computed(() =>
 
         <div class="flex flex-wrap items-center gap-3.5 pt-1">
           <a
+            href="#booking"
+            class="inline-flex min-h-12 items-center justify-center rounded-sm bg-primary-700 px-7 text-sm font-medium text-white transition-colors hover:bg-primary-800 active:bg-primary-900"
+          >
+            Buat Permintaan Booking
+          </a>
+          <a
             v-if="waUrl"
             :href="waUrl"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex min-h-12 items-center justify-center rounded-sm bg-primary-700 px-7 text-sm font-medium text-white transition-colors hover:bg-primary-800 active:bg-primary-900"
-          >
-            Reservasi via WhatsApp
-          </a>
-          <a
-            href="#layanan"
             class="inline-flex min-h-12 items-center justify-center rounded-sm border border-[#171412] px-7 text-sm font-medium text-[#171412] transition-colors hover:bg-[#171412] hover:text-[#FAF7F2]"
           >
-            Lihat Menu Layanan
+            Chat WhatsApp
           </a>
         </div>
 

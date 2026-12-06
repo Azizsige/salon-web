@@ -12,6 +12,9 @@ export default defineNuxtConfig({
   },
   typescript: {
     strict: true,
+    tsConfig: {
+      exclude: ['../dist-packages'],
+    },
   },
   appConfig: {
     salonBrand: salon.brand,
@@ -26,6 +29,7 @@ export default defineNuxtConfig({
     databaseUrl: '', // NUXT_DATABASE_URL
     betterAuthSecret: process.env.BETTER_AUTH_SECRET ?? '',
     betterAuthUrl: process.env.BETTER_AUTH_URL ?? '',
+    turnstileSecretKey: '', // NUXT_TURNSTILE_SECRET_KEY (opsional)
     storageProvider: 'imagekit', // NUXT_STORAGE_PROVIDER: imagekit | r2
     imagekit: {
       publicKey: '',
@@ -41,6 +45,7 @@ export default defineNuxtConfig({
     },
     public: {
       siteUrl: 'http://localhost:3000', // NUXT_PUBLIC_SITE_URL
+      turnstileSiteKey: '', // NUXT_PUBLIC_TURNSTILE_SITE_KEY (opsional)
     },
   },
 })

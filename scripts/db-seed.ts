@@ -7,7 +7,7 @@ import { account, user } from '../tiers/basic/server/db/schema/auth.ts'
 import { serviceCategories, services } from '../tiers/basic/server/db/schema/services.ts'
 import { siteSettings } from '../tiers/basic/server/db/schema/siteSettings.ts'
 import { staff } from '../tiers/basic/server/db/schema/staff.ts'
-import { testimonials } from '../tiers/basic/server/db/schema/testimonials.ts'
+import { formatOffsetDateIso, SEED_DEMO_BOOKINGS } from './seed-bookings.ts'
 import { SEED_CATEGORIES, SEED_SERVICES } from './seed-catalog.ts'
 import { DEFAULT_SITE_SETTINGS, SEED_GALLERY, SEED_STAFF, SEED_TESTIMONIALS } from './seed-content.ts'
 
@@ -19,7 +19,7 @@ if (!dbUrl) {
 
 const adminEmail = (process.env.SEED_ADMIN_EMAIL || 'admin@salon.local').trim().toLowerCase()
 const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'AdminSalon123!'
-const adminName = process.env.SEED_ADMIN_NAME || 'Admin Salon'
+const adminName = process.env.SEED_ADMIN_NAME || 'Admin Demo Salon'
 const client = postgres(dbUrl, { max: 1 })
 const db = drizzle(client)
 
@@ -30,26 +30,12 @@ try {
     const passwordHash = await hashPassword(adminPassword)
     await db.transaction(async (tx) => {
       await tx.insert(user).values({ id: userId, name: adminName, email: adminEmail, emailVerified: true })
-      await tx.insert(account).values({
-        id: randomUUID(),
-        accountId: userId,
-        providerId: 'credential',
-        userId,
-        password: passwordHash,
-      })
+      await tx.insert(account).values({ id: randomUUID(), accountId: userId, providerId: 'credential', userId, password: passwordHash })
     })
     console.log(`[seed] Akun admin dibuat: ${adminEmail}`)
   }
 
   await db.insert(siteSettings).values(DEFAULT_SITE_SETTINGS).onConflictDoNothing()
-  await db
-    .update(siteSettings)
-    .set({
-      mapsEmbedUrl: DEFAULT_SITE_SETTINGS.mapsEmbedUrl,
-      mapsLinkUrl: DEFAULT_SITE_SETTINGS.mapsLinkUrl,
-    })
-    .where(eq(siteSettings.id, 1))
-
   await db.insert(serviceCategories).values([...SEED_CATEGORIES]).onConflictDoNothing()
   const categoryBySlug = new Map((await db.select().from(serviceCategories)).map(c => [c.slug, c.id]))
 
@@ -61,33 +47,49 @@ try {
   }
 
   const [staffCount] = await db.select({ total: count() }).from(staff)
-  if ((staffCount?.total ?? 0) === 0) {
-    await db.insert(staff).values([...SEED_STAFF])
-  }
+  if ((staffCount?.total ?? 0) === 0) await db.insert(staff).values([...SEED_STAFF])
 
-  const seededServices = await db.select({ id: services.id }).from(services)
+  const seededServices = await db.select().from(services)
   const seededStaff = await db.select({ id: staff.id }).from(staff)
 
-  const [{ total: galleryCount = 0 } = {}] = await client<{ total: number }[]>`
-    SELECT count(*)::int AS total FROM gallery_items
-  `
+  const [{ total: galleryCount = 0 } = {}] = await client<{ total: number }[]>`SELECT count(*)::int AS total FROM gallery_items`
   if (galleryCount === 0) {
     for (const { serviceIndex, staffIndex, objectKey, caption, sortOrder } of SEED_GALLERY) {
-      const serviceId = seededServices[serviceIndex]?.id ?? null
-      const staffId = seededStaff[staffIndex]?.id ?? null
       await client`
         INSERT INTO gallery_items (object_key, caption, service_id, staff_id, sort_order)
-        VALUES (${objectKey}, ${caption}, ${serviceId}, ${staffId}, ${sortOrder})
+        VALUES (${objectKey}, ${caption}, ${seededServices[serviceIndex]?.id ?? null}, ${seededStaff[staffIndex]?.id ?? null}, ${sortOrder})
       `
     }
   }
 
-  const [testimonialCount] = await db.select({ total: count() }).from(testimonials)
-  if ((testimonialCount?.total ?? 0) === 0) {
-    await db.insert(testimonials).values([...SEED_TESTIMONIALS])
+  const [{ total: testimonialCount = 0 } = {}] = await client<{ total: number }[]>`SELECT count(*)::int AS total FROM testimonials`
+  if (testimonialCount === 0) {
+    for (const t of SEED_TESTIMONIALS) {
+      await client`
+        INSERT INTO testimonials (customer_name, rating, content, source, is_active, is_featured, sort_order)
+        VALUES (${t.customerName}, ${t.rating}, ${t.content}, ${t.source}, ${t.isActive}, ${t.isFeatured}, ${t.sortOrder})
+      `
+    }
   }
 
-  console.log('[seed] Data awal salon, layanan, stylist, galeri, dan testimoni siap.')
+  const [{ total: bookingCount = 0 } = {}] = await client<{ total: number }[]>`SELECT count(*)::int AS total FROM bookings`
+  if (bookingCount === 0 && seededServices.length > 0) {
+    for (const item of SEED_DEMO_BOOKINGS) {
+      const svc = seededServices[item.serviceIndex] ?? seededServices[0]!
+      await client`
+        INSERT INTO bookings (
+          booking_code, service_id, service_name_snapshot, service_price_snapshot, service_duration_snapshot,
+          customer_name, customer_whatsapp, requested_date, requested_time, notes, status, cancelled_reason
+        ) VALUES (
+          ${item.bookingCode}, ${svc.id}, ${svc.name}, ${svc.priceIdr}, ${svc.durationMinutes},
+          ${item.customerName}, ${item.customerWhatsapp}, ${formatOffsetDateIso(item.daysOffset)},
+          ${item.requestedTime}, ${item.notes}, ${item.status}, ${item.cancelledReason}
+        )
+      `
+    }
+  }
+
+  console.log('[seed] Data demo salon, layanan, stylist, galeri, testimoni, dan booking siap.')
 } finally {
   await client.end()
 }

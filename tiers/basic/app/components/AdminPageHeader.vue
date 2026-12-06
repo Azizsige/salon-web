@@ -37,9 +37,9 @@ defineProps<{
 
     <template #title>
       <div class="min-w-0 py-1">
-        <h1 class="truncate text-lg font-semibold tracking-tight text-[#1C1917] sm:text-xl">
+        <span class="block truncate text-lg font-semibold tracking-tight text-[#1C1917] sm:text-xl">
           {{ title }}
-        </h1>
+        </span>
         <p v-if="subtitle" class="hidden truncate text-xs text-[#57534E] sm:block">
           {{ subtitle }}
         </p>

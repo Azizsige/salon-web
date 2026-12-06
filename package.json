@@ -8,11 +8,15 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
+    "lint": "eslint .",
     "typecheck": "nuxt typecheck",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file-if-exists=.env --experimental-strip-types scripts/db-migrate.ts",
     "db:seed": "node --env-file-if-exists=.env --experimental-strip-types scripts/db-seed.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "package:basic": "node --experimental-strip-types scripts/build-package.ts basic",
+    "package:standard": "node --experimental-strip-types scripts/build-package.ts standard"
   },
   "dependencies": {
     "@internationalized/date": "^3.12.4",

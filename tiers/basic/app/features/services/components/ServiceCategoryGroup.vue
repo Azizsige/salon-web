@@ -1,19 +1,14 @@
 <script setup lang="ts">
 import type { PublicServiceCategory } from '../../../../../../shared/types/publicLanding'
+import { usePublicBooking } from '../../booking/composables/usePublicBooking'
 
-const props = defineProps<{
+defineProps<{
   category: PublicServiceCategory
   whatsappNumber?: string
   salonName?: string
 }>()
 
-function serviceWaLink(serviceName: string) {
-  if (!props.whatsappNumber) return ''
-  return buildWhatsAppUrl(
-    props.whatsappNumber,
-    `Halo ${props.salonName || 'Studio'}, saya ingin menanyakan jadwal untuk layanan ${serviceName}.`,
-  )
-}
+const { selectServiceAndScroll } = usePublicBooking()
 </script>
 
 <template>
@@ -52,16 +47,14 @@ function serviceWaLink(serviceName: string) {
           <span class="text-base font-semibold text-[#171412]">
             {{ formatIdr(service.priceIdr) }}
           </span>
-          <a
-            v-if="serviceWaLink(service.name)"
-            :href="serviceWaLink(service.name)"
-            target="_blank"
-            rel="noopener noreferrer"
-            :aria-label="`Tanya layanan ${service.name} melalui WhatsApp`"
+          <button
+            type="button"
+            :aria-label="`Pilih layanan ${service.name} di formulir booking`"
             class="inline-flex min-h-11 items-center rounded-sm border border-[#D8CFC2] px-3.5 text-xs font-medium text-[#171412] transition-colors hover:border-primary-700 hover:bg-primary-700 hover:text-white"
+            @click="selectServiceAndScroll(service.id)"
           >
             Pesan
-          </a>
+          </button>
         </div>
       </li>
     </ul>

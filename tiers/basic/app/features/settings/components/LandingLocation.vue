@@ -20,7 +20,7 @@ const waUrl = computed(() =>
       <div class="space-y-6 lg:col-span-5">
         <div class="space-y-3">
           <div class="flex items-center gap-4">
-            <span class="font-serif text-xl italic text-[#57534E]">06</span>
+            <span class="font-serif text-xl italic text-[#57534E]">07</span>
             <span class="h-px w-10 bg-primary-700" aria-hidden="true" />
             <span class="text-xs font-semibold tracking-[0.14em] text-[#57534E] uppercase">
               Kunjungi Studio

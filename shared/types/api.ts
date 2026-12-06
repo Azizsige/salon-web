@@ -1,3 +1,5 @@
+import type { AdminBookingCounts } from './booking'
+
 export interface ApiPaginationMeta {
   page: number
   limit: number
@@ -13,6 +15,7 @@ export interface ApiFilterMeta {
   source?: string | null
   status?: string | null
   rating?: number | string | null
+  date?: string | null
   sort?: string
 }
 
@@ -44,7 +47,12 @@ export interface ApiPaginatedResponse<T> {
     pagination: ApiPaginationMeta
     filters: ApiFilterMeta
     counts?: ApiStatusCounts
+    bookingCounts?: AdminBookingCounts
     summary?: ApiTestimonialSummary
+    salon?: {
+      salonName: string
+      whatsappNumber: string
+    }
   }
 }
 
