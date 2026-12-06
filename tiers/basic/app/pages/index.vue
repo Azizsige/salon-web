@@ -78,6 +78,10 @@ useSalonSeo(settings)
         :instagram-url="settings.instagramUrl"
         :salon-name="settings.salonName"
       />
+      <LandingBookingSection
+        :categories="data?.categories ?? []"
+        :settings="settings"
+      />
       <LandingLocation :settings="settings" />
     </template>
   </div>

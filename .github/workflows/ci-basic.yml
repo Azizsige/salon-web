@@ -1,0 +1,89 @@
+name: CI Basic Package
+
+on:
+  push:
+    branches: ['main', 'feat/**']
+  pull_request:
+
+jobs:
+  verify-basic-package:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: salon
+          POSTGRES_PASSWORD: salon_test_password
+          POSTGRES_DB: salon_basic_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      NUXT_DATABASE_URL: postgresql://salon:salon_test_password@127.0.0.1:5432/salon_basic_ci
+      DATABASE_URL_DIRECT: postgresql://salon:salon_test_password@127.0.0.1:5432/salon_basic_ci
+      BETTER_AUTH_SECRET: ci-test-secret-minimum-32-characters-long
+      BETTER_AUTH_URL: http://127.0.0.1:3000
+      NUXT_BETTER_AUTH_URL: http://127.0.0.1:3000
+      NUXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
+      SEED_ADMIN_EMAIL: admin@salon.local
+      SEED_ADMIN_PASSWORD: AdminSalon123!
+      SALON_PACKAGE: basic
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install root dependencies and lint source repo
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm lint
+          pnpm typecheck
+          pnpm test
+
+      - name: Build isolated Basic package output
+        run: |
+          pnpm package:basic
+          test ! -e dist-packages/basic/tiers/standard
+          test ! -e dist-packages/basic/.agents
+          test ! -e dist-packages/basic/AGENTS.md
+
+      - name: Install, lint, typecheck, test, migrate, seed, and build Basic output
+        working-directory: dist-packages/basic
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm lint
+          pnpm typecheck
+          pnpm test
+          pnpm db:migrate
+          pnpm db:seed
+          pnpm build
+
+      - name: Install Playwright Chromium and run E2E on Basic output
+        working-directory: dist-packages/basic
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          node .output/server/index.mjs &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID || true" EXIT
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:3000/api/ping > /dev/null; then break; fi
+            sleep 1
+          done
+          PLAYWRIGHT_SKIP_WEBSERVER=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 pnpm test:e2e

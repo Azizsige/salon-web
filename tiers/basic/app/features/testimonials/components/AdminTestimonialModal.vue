@@ -27,7 +27,7 @@ watch([open, () => props.item], () => {
   })
 }, { immediate: true })
 
-const sourceOptions = TESTIMONIAL_SOURCES.map(label => ({ label, value: label }))
+const sourceOptions: Array<{ label: string, value: string }> = TESTIMONIAL_SOURCES.map(label => ({ label, value: label }))
 const serviceOptions = computed(() => [{ label: 'Tanpa tag layanan', value: NONE }, ...props.services.map(s => ({ label: s.name, value: s.id }))])
 const formState = computed(() => ({
   customerName: state.customerName, rating: state.rating, content: state.content, source: state.source,

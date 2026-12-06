@@ -12,6 +12,7 @@ export default defineNuxtConfig({
     '@nuxt/scripts',
     '@pinia/nuxt',
     '@vueuse/nuxt',
+    '@nuxt/eslint',
   ],
   ui: {
     colorMode: false,

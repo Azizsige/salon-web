@@ -1,36 +1,33 @@
 <script setup lang="ts">
+import type { AdminBookingStatusInput } from '../../../../../shared/schemas/booking'
+import type { AdminBookingItem } from '../../../../../shared/types/booking'
+import { useAdminBookingQueryState, useAdminBookings } from '../../features/booking/composables/useAdminBookings'
+
 definePageMeta({ layout: 'admin' })
+useHead({ title: 'Daftar Booking | Panel Admin Salon' })
 
-useHead({
-  title: 'Daftar Booking | Panel Admin Salon',
+const bookings = useAdminBookings()
+const qs = useAdminBookingQueryState()
+const loadCurrent = () => bookings.fetchBookings(qs.query.value)
+
+watch(qs.query, () => { loadCurrent() }, { immediate: true })
+
+const selectedBooking = ref<AdminBookingItem | null>(null)
+const modalOpen = computed({
+  get: () => selectedBooking.value !== null,
+  set: (v) => { if (!v) selectedBooking.value = null },
 })
+const saving = ref(false)
 
-const quickLinks = [
-  {
-    to: '/admin/services',
-    title: 'Layanan & Kategori',
-    detail: 'Atur menu perawatan, harga Rupiah, dan durasi.',
-    icon: 'i-heroicons-scissors',
-  },
-  {
-    to: '/admin/staff',
-    title: 'Profil Stylist',
-    detail: 'Kelola tim stylist, peran, dan foto potret.',
-    icon: 'i-heroicons-user-group',
-  },
-  {
-    to: '/admin/gallery',
-    title: 'Galeri Hasil Kerja',
-    detail: 'Unggah foto terkompresi beserta tag layanan.',
-    icon: 'i-heroicons-photo',
-  },
-  {
-    to: '/admin/settings',
-    title: 'Pengaturan Situs',
-    detail: 'Ubah hero, alamat, WhatsApp, dan jam buka teks.',
-    icon: 'i-heroicons-cog-6-tooth',
-  },
-]
+async function onSaveStatus(id: string, payload: AdminBookingStatusInput) {
+  saving.value = true
+  const res = await bookings.updateStatus(id, payload)
+  saving.value = false
+  if (!res.error) {
+    selectedBooking.value = null
+    await loadCurrent()
+  }
+}
 </script>
 
 <template>
@@ -38,10 +35,10 @@ const quickLinks = [
     <template #header>
       <AdminPageHeader
         title="Daftar Booking"
-        subtitle="Kelola permintaan booking masuk dari halaman publik salon."
+        subtitle="Kelola permintaan booking masuk, perbarui status, dan konfirmasi pelanggan lewat WhatsApp."
       >
         <template #actions>
-          <UButton to="/" target="_blank" variant="outline" color="neutral" class="min-h-11">
+          <UButton to="/" target="_blank" variant="outline" color="neutral" class="min-h-11 rounded-xl">
             Lihat Situs
           </UButton>
         </template>
@@ -49,41 +46,52 @@ const quickLinks = [
     </template>
 
     <template #body>
-      <div class="mx-auto max-w-4xl space-y-6">
-        <section class="rounded-xl border border-[#E7E5E4] bg-white p-6">
-          <p class="text-xs font-semibold text-[#9D174D]">
-            Paket Basic
-          </p>
-          <h2 class="mt-1 text-lg font-semibold text-[#1C1917]">
-            Belum ada permintaan booking yang masuk
-          </h2>
-          <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[#57534E]">
-            Formulir booking publik dan pengelolaan status (Pending, Dikonfirmasi, Selesai, Batal) diaktifkan pada Tahap 5. Sambil menunggu, Anda sudah dapat mengelola seluruh konten halaman salon dari panel ini.
-          </p>
-        </section>
+      <div class="mx-auto w-full max-w-6xl space-y-4">
+        <AdminBookingsToolbar
+          v-model:search="qs.search.value"
+          v-model:status="qs.status.value"
+          v-model:date="qs.date.value"
+          v-model:sort="qs.sort.value"
+          :counts="bookings.counts.value"
+          :has-active-filter="qs.hasActiveFilter.value"
+          @reset="qs.resetFilters()"
+        />
 
-        <section aria-label="Pintasan pengelolaan konten" class="space-y-3">
-          <h2 class="text-sm font-semibold text-[#57534E]">
-            Kelola konten halaman publik
-          </h2>
-          <div class="grid gap-3 sm:grid-cols-2">
-            <NuxtLink
-              v-for="item in quickLinks"
-              :key="item.to"
-              :to="item.to"
-              class="flex min-h-20 items-start gap-3.5 rounded-xl border border-[#E7E5E4] bg-white p-4 transition-colors hover:border-[#BE185D] hover:bg-[#FDF2F8]/40"
-            >
-              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FAF8F5] text-[#1C1917]">
-                <UIcon :name="item.icon" aria-hidden="true" class="h-5 w-5" />
-              </span>
-              <span class="min-w-0">
-                <span class="block text-sm font-semibold text-[#1C1917]">{{ item.title }}</span>
-                <span class="mt-0.5 block text-xs leading-relaxed text-[#57534E]">{{ item.detail }}</span>
-              </span>
-            </NuxtLink>
-          </div>
-        </section>
+        <AdminDataState
+          :loading="bookings.loading.value"
+          :error="bookings.error.value"
+          :empty="bookings.items.value.length === 0"
+          loading-label="Memuat daftar permintaan booking..."
+          :empty-title="qs.hasActiveFilter.value ? 'Tidak ada booking yang cocok' : 'Belum ada permintaan booking'"
+          :empty-description="qs.hasActiveFilter.value ? 'Ubah filter status, tanggal, atau kata kunci pencarian.' : 'Permintaan booking dari formulir halaman publik akan otomatis muncul di daftar ini.'"
+          @retry="loadCurrent"
+        >
+          <AdminBookingsTable
+            :items="bookings.items.value"
+            :salon-name="bookings.salonName.value"
+            @manage="(item) => { selectedBooking = item }"
+          />
+          <AdminBookingCardList
+            :items="bookings.items.value"
+            :salon-name="bookings.salonName.value"
+            @manage="(item) => { selectedBooking = item }"
+          />
+          <AdminPaginationBar
+            :pagination="bookings.pagination.value"
+            item-label="booking"
+            @update:page="(p) => { qs.page.value = p }"
+            @update:limit="(l) => { qs.limit.value = l }"
+          />
+        </AdminDataState>
       </div>
+
+      <AdminBookingDetailModal
+        v-model:open="modalOpen"
+        :item="selectedBooking"
+        :salon-name="bookings.salonName.value"
+        :saving="saving"
+        @save="onSaveStatus"
+      />
     </template>
   </UDashboardPanel>
 </template>

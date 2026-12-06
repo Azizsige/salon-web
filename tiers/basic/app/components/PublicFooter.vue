@@ -46,6 +46,11 @@ const year = new Date().getFullYear()
               </a>
             </li>
             <li>
+              <a href="#booking" class="inline-flex min-h-11 items-center text-[#D6CFC7] hover:text-white hover:underline">
+                Booking Online
+              </a>
+            </li>
+            <li>
               <a href="#lokasi" class="inline-flex min-h-11 items-center text-[#D6CFC7] hover:text-white hover:underline">
                 Lokasi &amp; Jam Buka
               </a>

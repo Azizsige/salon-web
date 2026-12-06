@@ -5,6 +5,12 @@
 .nitro
 .cache
 dist
+dist-packages
+
+# Playwright artifacts
+playwright-report
+test-results
+blob-report
 
 # Node dependencies
 node_modules
