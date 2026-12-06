@@ -10,6 +10,8 @@ export interface PublicSiteSettings {
   whatsappNumber: string
   instagramUrl: string | null
   openingHoursText: string | null
+  seoTitle: string | null
+  seoDescription: string | null
   timezone: string
 }
 
@@ -51,6 +53,10 @@ export interface PublicTestimonial {
   rating: number
   content: string
   source: string | null
+  sourceUrl: string | null
+  reviewedAt: string | null
+  serviceName: string | null
+  isFeatured: boolean
 }
 
 export interface PublicLandingPayload {

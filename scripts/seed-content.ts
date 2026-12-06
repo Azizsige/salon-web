@@ -75,6 +75,8 @@ export const SEED_TESTIMONIALS = [
     rating: 5,
     content: 'Ruang penulisan testimoni pelanggan. Ganti teks ini dengan ulasan terverifikasi dari Google Maps atau Instagram melalui Panel Admin.',
     source: 'Contoh Demo',
+    isActive: false,
+    isFeatured: false,
     sortOrder: 1,
   },
   {
@@ -82,6 +84,8 @@ export const SEED_TESTIMONIALS = [
     rating: 5,
     content: 'Contoh kutipan ulasan kedua untuk menampilkan ritme tata letak. Perbarui dengan umpan balik pelanggan asli sebelum situs dipublikasikan.',
     source: 'Contoh Demo',
+    isActive: false,
+    isFeatured: false,
     sortOrder: 2,
   },
 ] as const

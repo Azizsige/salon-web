@@ -1,9 +1,21 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
+@import "overlayscrollbars/styles/overlayscrollbars.css";
 
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Cormorant Garamond", ui-serif, Georgia, serif;
+}
+
+.os-theme-salon {
+  --os-size: 7px;
+  --os-padding-perpendicular: 2px;
+  --os-padding-axis: 4px;
+  --os-track-border-radius: 999px;
+  --os-handle-border-radius: 999px;
+  --os-handle-bg: rgba(120, 113, 108, 0.35);
+  --os-handle-bg-hover: rgba(87, 83, 78, 0.55);
+  --os-handle-bg-active: rgba(190, 24, 93, 0.65);
 }
 
 @layer base {
