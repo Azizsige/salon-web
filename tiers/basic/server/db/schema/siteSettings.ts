@@ -16,6 +16,8 @@ export const siteSettings = pgTable(
     whatsappNumber: varchar('whatsapp_number', { length: 20 }).notNull(),
     instagramUrl: text('instagram_url'),
     openingHoursText: text('opening_hours_text'),
+    seoTitle: varchar('seo_title', { length: 120 }),
+    seoDescription: varchar('seo_description', { length: 300 }),
     timezone: varchar('timezone', { length: 50 }).default('Asia/Jakarta').notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },

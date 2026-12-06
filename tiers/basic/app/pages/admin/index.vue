@@ -1,65 +1,89 @@
 <script setup lang="ts">
-const { adminUser, signOut } = useAdminAuth()
-const signingOut = ref(false)
+definePageMeta({ layout: 'admin' })
 
 useHead({
-  title: 'Panel Admin | Web Salon',
+  title: 'Daftar Booking | Panel Admin Salon',
 })
 
-async function handleSignOut() {
-  signingOut.value = true
-  try {
-    await signOut()
-    await navigateTo('/admin/login', { replace: true })
-  } finally {
-    signingOut.value = false
-  }
-}
+const quickLinks = [
+  {
+    to: '/admin/services',
+    title: 'Layanan & Kategori',
+    detail: 'Atur menu perawatan, harga Rupiah, dan durasi.',
+    icon: 'i-heroicons-scissors',
+  },
+  {
+    to: '/admin/staff',
+    title: 'Profil Stylist',
+    detail: 'Kelola tim stylist, peran, dan foto potret.',
+    icon: 'i-heroicons-user-group',
+  },
+  {
+    to: '/admin/gallery',
+    title: 'Galeri Hasil Kerja',
+    detail: 'Unggah foto terkompresi beserta tag layanan.',
+    icon: 'i-heroicons-photo',
+  },
+  {
+    to: '/admin/settings',
+    title: 'Pengaturan Situs',
+    detail: 'Ubah hero, alamat, WhatsApp, dan jam buka teks.',
+    icon: 'i-heroicons-cog-6-tooth',
+  },
+]
 </script>
 
 <template>
-  <main class="min-h-dvh bg-[#FAF8F5] px-4 py-8 text-[#1C1917] sm:px-8" data-admin-tier="basic">
-    <div class="mx-auto max-w-2xl space-y-6">
-      <header class="flex flex-wrap items-center justify-between gap-4 border-b border-[#E7E5E4] pb-4">
-        <div>
-          <p class="text-xs font-medium uppercase tracking-wide text-[#57534E]">
+  <UDashboardPanel id="admin-bookings" data-admin-tier="basic" :ui="{ body: 'p-4 sm:p-6' }">
+    <template #header>
+      <AdminPageHeader
+        title="Daftar Booking"
+        subtitle="Kelola permintaan booking masuk dari halaman publik salon."
+      >
+        <template #actions>
+          <UButton to="/" target="_blank" variant="outline" color="neutral" class="min-h-11">
+            Lihat Situs
+          </UButton>
+        </template>
+      </AdminPageHeader>
+    </template>
+
+    <template #body>
+      <div class="mx-auto max-w-4xl space-y-6">
+        <section class="rounded-xl border border-[#E7E5E4] bg-white p-6">
+          <p class="text-xs font-semibold text-[#9D174D]">
             Paket Basic
           </p>
-          <h1 class="text-2xl font-semibold tracking-tight">
-            Daftar Booking
-          </h1>
-        </div>
+          <h2 class="mt-1 text-lg font-semibold text-[#1C1917]">
+            Belum ada permintaan booking yang masuk
+          </h2>
+          <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[#57534E]">
+            Formulir booking publik dan pengelolaan status (Pending, Dikonfirmasi, Selesai, Batal) diaktifkan pada Tahap 5. Sambil menunggu, Anda sudah dapat mengelola seluruh konten halaman salon dari panel ini.
+          </p>
+        </section>
 
-        <div class="flex flex-wrap items-center gap-3">
-          <span v-if="adminUser" class="text-sm text-[#57534E]">
-            {{ adminUser.email }}
-          </span>
-          <UButton
-            type="button"
-            variant="outline"
-            color="neutral"
-            :loading="signingOut"
-            class="min-h-11"
-            @click="handleSignOut"
-          >
-            Keluar
-          </UButton>
-        </div>
-      </header>
-
-      <section class="rounded-xl border border-[#E7E5E4] bg-white p-6 space-y-4">
-        <p class="text-sm text-[#57534E]">
-          Belum ada permintaan booking. Daftar booking akan aktif di Tahap 5 setelah form publik selesai dibuat.
-        </p>
-        <div class="flex flex-wrap gap-3">
-          <UButton to="/admin/storage-test" color="primary" class="min-h-11 bg-[#BE185D] text-white hover:bg-[#9D174D]">
-            Uji Unggah Gambar
-          </UButton>
-          <UButton to="/" variant="outline" color="neutral" class="min-h-11">
-            Lihat Halaman Salon
-          </UButton>
-        </div>
-      </section>
-    </div>
-  </main>
+        <section aria-label="Pintasan pengelolaan konten" class="space-y-3">
+          <h2 class="text-sm font-semibold text-[#57534E]">
+            Kelola konten halaman publik
+          </h2>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <NuxtLink
+              v-for="item in quickLinks"
+              :key="item.to"
+              :to="item.to"
+              class="flex min-h-20 items-start gap-3.5 rounded-xl border border-[#E7E5E4] bg-white p-4 transition-colors hover:border-[#BE185D] hover:bg-[#FDF2F8]/40"
+            >
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FAF8F5] text-[#1C1917]">
+                <UIcon :name="item.icon" aria-hidden="true" class="h-5 w-5" />
+              </span>
+              <span class="min-w-0">
+                <span class="block text-sm font-semibold text-[#1C1917]">{{ item.title }}</span>
+                <span class="mt-0.5 block text-xs leading-relaxed text-[#57534E]">{{ item.detail }}</span>
+              </span>
+            </NuxtLink>
+          </div>
+        </section>
+      </div>
+    </template>
+  </UDashboardPanel>
 </template>

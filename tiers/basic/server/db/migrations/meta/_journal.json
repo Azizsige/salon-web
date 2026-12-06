@@ -22,6 +22,20 @@
       "when": 1796176013714,
       "tag": "0002_gallery_and_testimonials",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796514732928,
+      "tag": "0003_pink_chameleon",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796518910578,
+      "tag": "0004_typical_thunderbolt_ross",
+      "breakpoints": true
     }
   ]
 }

@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm'
 import {
   boolean,
   check,
+  date,
   index,
   integer,
   pgTable,
@@ -11,6 +12,7 @@ import {
   uuid,
   varchar,
 } from 'drizzle-orm/pg-core'
+import { services } from './services'
 
 export const testimonials = pgTable(
   'testimonials',
@@ -20,7 +22,11 @@ export const testimonials = pgTable(
     rating: smallint('rating').default(5).notNull(),
     content: text('content').notNull(),
     source: varchar('source', { length: 50 }),
+    sourceUrl: varchar('source_url', { length: 500 }),
+    reviewedAt: date('reviewed_at', { mode: 'string' }),
+    serviceId: uuid('service_id').references(() => services.id, { onDelete: 'set null' }),
     isActive: boolean('is_active').default(true).notNull(),
+    isFeatured: boolean('is_featured').default(false).notNull(),
     sortOrder: integer('sort_order').default(0).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),

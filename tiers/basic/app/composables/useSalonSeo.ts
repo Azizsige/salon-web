@@ -7,18 +7,20 @@ export function useSalonSeo(settings: Ref<PublicSiteSettings | null>) {
 
   const siteUrl = computed(() => runtimeConfig.public.siteUrl || 'http://localhost:3000')
   const salonName = computed(() => settings.value?.salonName || 'Web Salon')
+  const seoTitle = computed(() => settings.value?.seoTitle || salonName.value)
   const description = computed(
     () =>
-      settings.value?.heroSubtitle
+      settings.value?.seoDescription
+      || settings.value?.heroSubtitle
       || settings.value?.aboutText
       || 'Layanan perawatan rambut dan salon lokal.',
   )
   const logoUrl = computed(() => `${siteUrl.value}${appConfig.salonBrand?.logo || '/logo.svg'}`)
 
   useSeoMeta({
-    title: () => salonName.value,
+    title: () => seoTitle.value,
     description: () => description.value,
-    ogTitle: () => salonName.value,
+    ogTitle: () => seoTitle.value,
     ogDescription: () => description.value,
     ogType: 'website',
     ogUrl: () => siteUrl.value,

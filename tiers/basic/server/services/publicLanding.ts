@@ -1,4 +1,4 @@
-import { asc, eq } from 'drizzle-orm'
+import { and, asc, desc, eq, sql } from 'drizzle-orm'
 import type { PublicLandingPayload } from '../../../../shared/types/publicLanding'
 import type { useDb } from '../db'
 import {
@@ -24,7 +24,7 @@ export async function getPublicLandingData(
       db.select().from(services).where(eq(services.isActive, true)).orderBy(asc(services.sortOrder), asc(services.name)),
       db.select().from(staff).where(eq(staff.isActive, true)).orderBy(asc(staff.sortOrder), asc(staff.name)),
       db.select().from(galleryItems).where(eq(galleryItems.isActive, true)).orderBy(asc(galleryItems.sortOrder), asc(galleryItems.createdAt)),
-      db.select().from(testimonials).where(eq(testimonials.isActive, true)).orderBy(asc(testimonials.sortOrder), asc(testimonials.createdAt)),
+      db.select().from(testimonials).where(and(eq(testimonials.isActive, true), sql`lower(trim(coalesce(${testimonials.source}, ''))) <> 'contoh demo'`)).orderBy(desc(testimonials.isFeatured), asc(testimonials.sortOrder), desc(testimonials.createdAt)),
     ])
 
   const serviceNameById = new Map(serviceRows.map(item => [item.id, item.name]))
@@ -40,18 +40,10 @@ export async function getPublicLandingData(
   const raw = settingsRows[0] ?? null
   const settings = raw
     ? {
-        salonName: raw.salonName,
-        heroTitle: raw.heroTitle,
-        heroSubtitle: raw.heroSubtitle,
-        aboutText: raw.aboutText,
-        address: raw.address,
-        mapsEmbedUrl: raw.mapsEmbedUrl,
-        mapsLinkUrl: raw.mapsLinkUrl,
-        phone: raw.phone,
-        whatsappNumber: raw.whatsappNumber,
-        instagramUrl: raw.instagramUrl,
-        openingHoursText: raw.openingHoursText,
-        timezone: raw.timezone,
+        salonName: raw.salonName, heroTitle: raw.heroTitle, heroSubtitle: raw.heroSubtitle, aboutText: raw.aboutText,
+        address: raw.address, mapsEmbedUrl: raw.mapsEmbedUrl, mapsLinkUrl: raw.mapsLinkUrl, phone: raw.phone,
+        whatsappNumber: raw.whatsappNumber, instagramUrl: raw.instagramUrl, openingHoursText: raw.openingHoursText,
+        seoTitle: raw.seoTitle, seoDescription: raw.seoDescription, timezone: raw.timezone,
       }
     : null
 
@@ -83,8 +75,16 @@ export async function getPublicLandingData(
         }
       })
       .filter((item): item is NonNullable<typeof item> => item !== null),
-    testimonials: testimonialRows.map(({ id, customerName, rating, content, source }) => ({
-      id, customerName, rating, content, source,
+    testimonials: testimonialRows.map(({ id, customerName, rating, content, source, sourceUrl, reviewedAt, serviceId, isFeatured }) => ({
+      id,
+      customerName,
+      rating,
+      content,
+      source,
+      sourceUrl,
+      reviewedAt,
+      serviceName: serviceId ? (serviceNameById.get(serviceId) ?? null) : null,
+      isFeatured,
     })),
   }
 }
